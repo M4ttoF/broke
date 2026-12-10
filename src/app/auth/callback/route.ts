@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
+import { siteOrigin } from "@/lib/origin";
 import { createClient } from "@/utils/supabase/server";
 
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
+  const origin = siteOrigin(request);
   const code = searchParams.get("code");
   if (code) {
     const supabase = await createClient();

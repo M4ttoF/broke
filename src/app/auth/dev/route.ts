@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { siteOrigin } from "@/lib/origin";
 import { sameOrigin } from "@/lib/setup";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { createClient } from "@/utils/supabase/server";
@@ -6,7 +7,7 @@ import { createClient } from "@/utils/supabase/server";
 // Dev-only login bypass: signs in as DEV_LOGIN_EMAIL without an email link. Dead in production builds.
 // POST from the login page only, so another site can't sign a visitor in.
 export async function POST(request: Request) {
-  const { origin } = new URL(request.url);
+  const origin = siteOrigin(request);
   const email = process.env.DEV_LOGIN_EMAIL;
   if (process.env.NODE_ENV === "production" || !email) return new NextResponse("Not found", { status: 404 });
   if (!sameOrigin(request)) return new NextResponse("Forbidden", { status: 403 });

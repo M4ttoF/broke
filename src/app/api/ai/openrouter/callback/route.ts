@@ -1,19 +1,21 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { siteOrigin } from "@/lib/origin";
 import { codeSeen, exchangeOnce, saveKey } from "@/lib/llm/openrouter";
 import { createClient } from "@/utils/supabase/server";
 
 // OpenRouter sends the user back here. The state must match the cookie, then the code becomes this user's key.
 export async function GET(request: Request) {
   const url = new URL(request.url);
+  const origin = siteOrigin(request);
   const back = (q: string) => {
-    const res = NextResponse.redirect(`${url.origin}/connect-ai?${q}`);
+    const res = NextResponse.redirect(`${origin}/connect-ai?${q}`);
     res.cookies.delete({ name: "or_pkce", path: "/api/ai/openrouter" });
     return res;
   };
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.redirect(`${url.origin}/login`);
+  if (!user) return NextResponse.redirect(`${origin}/login`);
   let saved: { verifier?: string; state?: string } = {};
   try {
     saved = JSON.parse((await cookies()).get("or_pkce")?.value ?? "{}");

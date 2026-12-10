@@ -1,14 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { siteOrigin } from "@/lib/origin";
 
 // Same rule as lib/setup.ts isSet (kept inline: middleware can't import server-only code).
 const isSet = (v?: string) => !!v && !/^your[_-]|your-project|YOUR-PASSWORD/.test(v);
-const toSetup = (request: NextRequest) => {
-  const url = request.nextUrl.clone();
-  url.pathname = "/setup";
-  url.search = "";
-  return NextResponse.redirect(url);
-};
+// Redirects use the address the browser used (siteOrigin), not nextUrl's host, which is localhost behind a proxy.
+const toSetup = (request: NextRequest) => NextResponse.redirect(new URL("/setup", siteOrigin(request)));
 
 export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -45,8 +42,7 @@ export async function updateSession(request: NextRequest) {
   // The setup page and its API check access themselves (signed in, or localhost in dev).
   if (isSetupPath) return response;
   if (!user && !path.startsWith("/login") && !path.startsWith("/auth")) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    const url = new URL(`/login${request.nextUrl.search}`, siteOrigin(request));
     // Keep the cookie changes getClaims made: a sign-in Supabase no longer accepts gets cleared here, not resent forever.
     const to = NextResponse.redirect(url);
     response.cookies.getAll().forEach((c) => to.cookies.set(c));

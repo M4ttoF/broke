@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { siteOrigin } from "@/lib/origin";
 import { configured } from "@/lib/providers";
 import { ebFinish, isFeed } from "@/lib/providers/feeds";
 import { linkFeed } from "@/lib/sync";
@@ -9,14 +10,15 @@ import { createClient } from "@/utils/supabase/server";
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const url = new URL(request.url);
+  const origin = siteOrigin(request);
   const q = url.searchParams;
   const back = (r: string) => {
-    const res = NextResponse.redirect(`${url.origin}/accounts/add?${r}`);
+    const res = NextResponse.redirect(`${origin}/accounts/add?${r}`);
     res.cookies.delete({ name: "bank_connect", path: "/api/bank/connect" });
     return res;
   };
   const { data: { user } } = await (await createClient()).auth.getUser();
-  if (!user) return NextResponse.redirect(`${url.origin}/login`);
+  if (!user) return NextResponse.redirect(`${origin}/login`);
   let saved: { state?: string; userId?: string } = {};
   try {
     saved = JSON.parse((await cookies()).get("bank_connect")?.value ?? "{}");

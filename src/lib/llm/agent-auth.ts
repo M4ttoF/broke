@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
+import { isLoopbackHost } from "@/lib/origin";
 import { createAdminClient } from "@/utils/supabase/admin";
 
 // Tokens that let a CLI session's broke MCP server read one user's data (via /api/agent/*), and nothing else.
@@ -45,4 +46,5 @@ export async function agentClient(token: string | null): Promise<{ supabase: Sup
   return { supabase, user: data.user };
 }
 
-export const isLocalRequest = (request: Request) => ["localhost", "127.0.0.1", "[::1]"].includes(new URL(request.url).hostname);
+// The Host header, not request.url: behind `tailscale serve`, `next start` makes request.url localhost for every visit.
+export const isLocalRequest = isLoopbackHost;
