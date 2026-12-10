@@ -66,7 +66,9 @@ export default async function Budgets({ searchParams }: { searchParams: Promise<
   return (
     // The key takes in saved changes from elsewhere (the AI's Apply) on refresh.
     <BudgetEditor key={JSON.stringify(budgets) + (range ? `${from}|${to}` : "")} basis={basis} cats={rows} initial={budgets} year={yearMonths} range={range} today={ymd(now)} income={Math.round(income)} now={now.toISOString()} tableMissing={!!saved.error} aside={
+      // A key because BudgetEditor places this server-made element among its own children, and React asks for one.
       <AskButton
+        key="ask-tune"
         q={`Look at my budget, my income and my last 3 months of spending. Which categories should I lower, by how much, and what would that free up each month?${budgetContext(rows.filter((c) => c.id in budgets).map((c) => [c.label, budgets[c.id]]))}`}
         className="card-link w-full p-5 text-left flex items-center gap-4"
       >
